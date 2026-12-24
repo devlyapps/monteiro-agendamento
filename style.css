@@ -675,11 +675,6 @@
     color:rgba(255,255,255,.4); font-weight:700;
   }
   .loyalty-seal.filled .seal-num{color:rgba(255,255,255,.7);}
-  .loyalty-seal.special-5 .discount-badge{
-    position:absolute; bottom:-8px; left:50%; transform:translateX(-50%);
-    background:var(--green); color:#0a1f0a; font-size:.52rem; font-weight:800;
-    padding:2px 5px; border-radius:5px; white-space:nowrap; letter-spacing:.04em;
-  }
   .loyalty-seal.special-11{
     border:2px dashed rgba(212,175,55,.5); background:rgba(212,175,55,.06);
   }
@@ -948,3 +943,24 @@
   .check-row input{accent-color:var(--red-bright); width:16px; height:16px; flex:none;}
   .admin-inline-form{margin-top:14px; padding:16px; border-radius:var(--radius-sm); background:var(--surface-2); border:1px solid var(--red-dim);}
 
+
+  /* ===================== LEGIBILIDADE: VERMELHO SEMPRE COM LETRA BRANCA =====================
+     Botões e selos vermelhos usam letra branca. O vermelho dos botões cheios é o mais
+     escuro (--red), porque no vermelho claro a letra branca teria pouco contraste. */
+  .btn-gold{background:linear-gradient(135deg, var(--red), #a3301f); color:#fff;}
+  .chip.active:not(.chip-money), .slot.active:not(.taken), .date-chip.active, .payment-chip.active,
+  .mini-btn, .cal-today-btn, .toast{background:var(--red); color:#fff;}
+  .chip.active:not(.chip-money), .slot.active:not(.taken), .date-chip.active, .payment-chip.active{border-color:var(--red-bright);}
+  .date-chip.active span, .date-chip.active strong, .appt-date span, .appt-date strong,
+  .prof-avatar, .plan-warning, .tag-mini, .badge-taken, .client-days-badge.red{color:#fff;}
+
+  /* ===================== ÍCONES BRANCOS, MAIS VISÍVEIS =====================
+     O WhatsApp e o "validar visita" continuam verdes. A aba ativa do rodapé ganha um
+     fundo vermelho atrás do ícone, pra ser reconhecida sem depender só da cor. */
+  .icon-btn, .icon-btn.danger{color:#fff; border-color:rgba(255,255,255,.22);}
+  .hero-line svg, .search-box svg, .hero-hours-chevron, .plan-toggle-chevron, .cmc-chevron,
+  .profile-avatar-placeholder svg, .promo-close, .scissor-divider svg, .nav-item svg{color:#fff;}
+  .nav-item{color:var(--muted);}
+  .nav-item svg{width:45px; height:27px; padding:3px 12px; box-sizing:border-box; border-radius:999px;}
+  .nav-item.active{color:#fff; font-weight:600;}
+  .nav-item.active svg{background:var(--red);}

@@ -310,12 +310,9 @@ function buildLoyaltySealsHTML(total){
   let row1 = '';
   for(let i = 1; i <= 5; i++){
     const filled = i <= total;
-    const is5 = i === 5;
-    let cls = `loyalty-seal ${filled ? 'filled' : 'empty'}`;
-    if(is5) cls += ' special-5';
+    const cls = `loyalty-seal ${filled ? 'filled' : 'empty'}`;
     const icon = filled ? `<img src="logo-monteiro.jpeg" alt="Monteiro" style="width:78%;height:78%;object-fit:contain;border-radius:50%;mix-blend-mode:luminosity;opacity:.95;">` : '';
-    const badge = is5 ? `<span class="discount-badge">10% OFF</span>` : '';
-    row1 += `<div class="${cls}">${icon}<span class="seal-num">${i}</span>${badge}</div>`;
+    row1 += `<div class="${cls}">${icon}<span class="seal-num">${i}</span></div>`;
   }
   // Linha 2: selos 6-11
   let row2 = '';
@@ -337,12 +334,8 @@ function buildLoyaltySealsHTML(total){
 function buildLoyaltyNextMsg(total){
   if(total >= LOYALTY_TOTAL)
     return { text:'🎉 Parabéns! Você ganhou um serviço GRÁTIS!', bg:'rgba(63,174,102,.15)', border:'rgba(63,174,102,.4)', color:'var(--green-bright)' };
-  if(total >= 6){
-    const rem = LOYALTY_TOTAL - total;
-    return { text:`Faltam ${rem} visita${rem>1?'s':''} para seu serviço GRÁTIS!`, bg:'rgba(196,60,45,.1)', border:'rgba(196,60,45,.2)', color:'var(--red-bright)' };
-  }
-  const rem5 = 6 - total;
-  return { text:`Faltam ${rem5} visita${rem5>1?'s':''} para 10% OFF no seu próximo corte!`, bg:'rgba(196,60,45,.1)', border:'rgba(196,60,45,.2)', color:'var(--red-bright)' };
+  const rem = LOYALTY_TOTAL - total;
+  return { text:`${rem>1?'Faltam':'Falta'} ${rem} visita${rem>1?'s':''} para seu serviço GRÁTIS!`, bg:'rgba(196,60,45,.1)', border:'rgba(196,60,45,.2)', color:'#fff' };
 }
 
 // `visits` já vem do backend ordenado do mais recente para o mais antigo. Numeramos
@@ -1253,13 +1246,11 @@ function renderAppointments(){
     const canCancel = (apptDateTime - now) >= 2*60*60*1000;
     return `
       <div class="appt-card">
-        <div class="appt-date"><span>${weekdayLabel[d.getDay()]}</span><strong>${String(d.getDate()).padStart(2,'0')}</strong></div>
         <div class="appt-info">
           <h3>${s ? s.name : 'Serviço'}</h3>
           <p class="appt-when">${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()} · ${b.time}</p>
           <p>${p ? p.name : ''}</p>
         </div>
-        <div class="appt-status">Confirmado</div>
       </div>
       ${canCancel ? `<div class="appt-actions"><button class="link-text" onclick="openEditBooking(${b.id})">Editar agendamento</button><button class="link-danger" onclick="cancelBooking(${b.id})">Cancelar agendamento</button></div>` : ''}
     `;
@@ -1618,8 +1609,7 @@ async function validateClientVisit(phone, serviceName, date, bookingId){
   renderAgendaApptList();
   const total = res.total;
   let msg = `✓ Visita validada! ${serviceName} · ${total}/11`;
-  if(total === 6)  msg = `⭐ 10% OFF desbloqueado para este cliente!`;
-  if(total === 10) msg = `🎉 BRINDE desbloqueado! Cliente tem direito a 1 serviço GRÁTIS!`;
+  if(total === 10) msg = `🎉 10/11 validadas! O próximo serviço (11º) é GRÁTIS!`;
   if(total === 11) msg = `✅ Brinde utilizado! Cartão pode ser zerado agora.`;
   toast(msg, total >= 10 ? 5000 : 3000);
 }
@@ -1720,6 +1710,14 @@ async function saveAdminConfig(){
   const res = await apiPost('saveConfig', businessConfig);
   if(res.error){ toast(res.error); return; }
   renderHeroHours();
+  // Confere o que o servidor realmente gravou: se a janela não ficou como o admin escolheu,
+  // avisa em vez de dar "salvo" e voltar ao valor antigo na próxima vez que abrir.
+  if(res.bookingWindow !== undefined && Number(res.bookingWindow) !== businessConfig.bookingWindow){
+    businessConfig.bookingWindow = Number(res.bookingWindow);
+    document.getElementById('adminBookingWindow').value = businessConfig.bookingWindow;
+    toast('⚠️ A janela de agendamento não foi salva. Tente de novo.', 4500);
+    return;
+  }
   toast('Configurações salvas!');
 }
 
@@ -3050,15 +3048,14 @@ async function renderClientesTab(){
     const phone = String(c.phone||'').replace(/\D/g,'');
     const phoneFormatted = formatPhoneBR(phone) || '—';
     const loyalty = c.loyaltyCount || 0;
-    const loyaltyNext = loyalty >= 10 ? '🎉 Grátis!' : loyalty >= 5 ? `${10-loyalty} p/ grátis` : `${5-loyalty} p/ 10% OFF`;
+    // Regra: o 11º serviço é o grátis (o 10º ainda é pago).
+    const loyaltyNext = loyalty >= 11 ? '🎉 Grátis!' : loyalty === 10 ? '🎉 Próximo é grátis!' : `${11-loyalty} p/ grátis`;
 
     // Mensagem WhatsApp personalizada
     let waText = `Ola, ${c.name}! Tudo bem? Passando para lembrar que ja faz ${days} dias desde o seu ultimo atendimento. Estamos com saudades e com horarios disponiveis para agendamento!`;
-    if(loyalty >= 6 && loyalty < 11){
-      waText += ` Voce esta a ${11-loyalty} visita${10-loyalty>1?'s':''} de ganhar um servico GRATIS!`;
-    } else if(loyalty < 5){
-      waText += ` Voce esta a ${6-loyalty} visita${5-loyalty>1?'s':''} de ganhar 10% OFF!`;
-    } else if(loyalty >= 10){
+    if(loyalty < 11){
+      waText += ` Voce esta a ${11-loyalty} visita${11-loyalty>1?'s':''} de ganhar um servico GRATIS!`;
+    } else {
       waText += ` Voce ja tem direito a um servico GRATIS!`;
     }
     const waLink = phone ? `https://wa.me/55${phone}?text=${encodeURIComponent(waText)}` : '';
@@ -3088,7 +3085,7 @@ async function renderClientesTab(){
             <button class="icon-btn small" onclick="event.stopPropagation(); confirmResetClientPassword('${clientNameSafe}','${phone}')" title="Redefinir senha">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
             </button>
-            <button class="icon-btn small" onclick="event.stopPropagation(); confirmDeleteClient('${clientNameSafe}','${phone}')" title="Excluir cliente" style="color:var(--red-bright);">
+            <button class="icon-btn small" onclick="event.stopPropagation(); confirmDeleteClient('${clientNameSafe}','${phone}')" title="Excluir cliente">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
             </button>
           </div>
