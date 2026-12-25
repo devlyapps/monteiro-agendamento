@@ -1239,7 +1239,6 @@ function renderAppointments(){
   const now = new Date();
   wrap.innerHTML = upcoming.map(b => {
     const s = services.find(x=>x.id===b.serviceId);
-    const p = professionals.find(x=>x.id===b.profId);
     const d = new Date(b.date+'T00:00');
     // Cancelamento só é permitido até 2h antes do horário marcado.
     const apptDateTime = new Date(`${b.date}T${b.time}:00`);
@@ -1247,9 +1246,9 @@ function renderAppointments(){
     return `
       <div class="appt-card">
         <div class="appt-info">
-          <h3>${s ? s.name : 'Serviço'}</h3>
-          <p class="appt-when">${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()} · ${b.time}</p>
-          <p>${p ? p.name : ''}</p>
+          <p class="appt-line"><span>Serviço:</span><strong>${s ? s.name : '-'}</strong></p>
+          <p class="appt-line"><span>Data:</span><strong>${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}</strong></p>
+          <p class="appt-line"><span>Hora:</span><strong>${b.time}</strong></p>
         </div>
       </div>
       ${canCancel ? `<div class="appt-actions"><button class="link-text" onclick="openEditBooking(${b.id})">Editar agendamento</button><button class="link-danger" onclick="cancelBooking(${b.id})">Cancelar agendamento</button></div>` : ''}

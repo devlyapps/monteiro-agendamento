@@ -622,6 +622,9 @@
   .appt-info .appt-phone{font-size:.8rem; color:var(--red-bright); text-decoration:none; display:block; margin-bottom:2px;}
   .appt-info p{font-size:.76rem; color:var(--muted);}
   .appt-info p.appt-when{font-size:.84rem; color:var(--cream); font-weight:500; margin-bottom:1px;}
+  .appt-info p.appt-line{display:flex; gap:8px; font-size:.88rem; line-height:1.9;}
+  .appt-line span{flex:none; width:74px;}
+  .appt-line strong{color:var(--cream); font-weight:500;}
   .appt-card-bottom{display:flex; align-items:center; justify-content:space-between; padding-top:8px; border-top:1px solid rgba(196,60,45,.08);}
   .appt-status{
     font-size:.62rem; padding:4px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:.06em;
